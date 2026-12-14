@@ -6,7 +6,8 @@
     <a href="#quick-start">Quick start</a> ·
     <a href="docs/guide.md">Field guide</a> ·
     <a href="INSTALL.md">Connect an assistant</a> ·
-    <a href="CONTRIBUTING.md">Development</a>
+    <a href="CONTRIBUTING.md">Development</a> ·
+    <a href="LICENSE">MIT license</a>
   </p>
 </div>
 

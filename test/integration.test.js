@@ -97,6 +97,7 @@ test(
     const web = await client(new StreamableHTTPClientTransport(new URL(connector.url)))
     execFileSync(process.execPath, ['scripts/extension.js'])
     const files = unzipSync(readFileSync('release/Swarm.mcpb'))
+    assert.equal(new TextDecoder().decode(files.LICENSE), readFileSync('LICENSE', 'utf8'))
     const manifest = JSON.parse(new TextDecoder().decode(files['manifest.json']))
     mkdirSync(join(dir, 'server'))
     for (const file of ['server/mcp.mjs', 'server/widget.html'])

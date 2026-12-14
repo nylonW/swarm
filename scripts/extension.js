@@ -51,6 +51,7 @@ const { output } = await build.generate({
 await build.close()
 if (output.length !== 1 || !output[0].code) throw Error('Expected single MCP bundle')
 const files = {
+  LICENSE: readFileSync('LICENSE'),
   'manifest.json': strToU8(JSON.stringify(manifest, null, 2)),
   'server/mcp.mjs': strToU8(output[0].code),
   'server/widget.html': readFileSync('server/widget.html'),

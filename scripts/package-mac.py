@@ -8,6 +8,7 @@ runtime = Path(sys.argv[1] if len(sys.argv) > 1 else '.swarm/mac-runtime')
 base = 'Swarm/app/'
 with ZipFile('release/Swarm-Mac.zip', 'w', compression=ZIP_DEFLATED, compresslevel=3) as bundle:
     bundle.write('scripts/Swarm.command', 'Swarm/Swarm.command')
+    bundle.write('LICENSE', 'Swarm/LICENSE')
     bundle.writestr(base + 'package.json', json.dumps({'name': 'swarm-city', 'type': 'module', 'private': True}))
     for f in [*Path('dist').rglob('*'), *Path('server').glob('*.js'), *Path('skills/swarm').rglob('*'),
               Path('src/art/pixels.js'), Path('server/widget.html')]:
