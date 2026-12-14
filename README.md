@@ -14,6 +14,8 @@
 
 Start a task in **T3 Code**, **Codex** or **Claude Code**. Open Swarm to see which projects are moving, who needs a decision, and what came back while you were away. Each building is a project. Each desk opens a real conversation.
 
+Swarm was inspired by [xQc’s Codex workflow](https://www.twitch.tv/videos/2957890644?t=03h27m02s), especially the idea of seeing agents at their desks on a shared studio floor.
+
 ## Quick start
 
 Use Node.js 22.14 or newer and npm. The launcher installs dependencies on first use, builds the app and opens [the local city](http://127.0.0.1:5173).
