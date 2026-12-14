@@ -1,0 +1,93 @@
+.ledger {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+.ledger button {
+  flex-direction: column;
+  min-width: 0;
+}
+.ledger strong {
+  font: 700 23px var(--pixel);
+  color: var(--gold);
+}
+.panel .shortcuts button:not(.row),
+.panel button.handle:not(.row) {
+  padding: 6px 9px;
+  font-size: 14px;
+}
+.panel button.handle:not(.row) {
+  align-self: flex-start;
+  color: #96e7cc;
+  overflow-wrap: anywhere;
+}
+.panel summary {
+  cursor: pointer;
+  font: 550 16px var(--pixel);
+  color: var(--gold);
+  padding: 6px 0;
+}
+.panel .card p,
+.panel .card a,
+.panel .entry,
+.panel h3 {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.panel input[type='checkbox'] {
+  flex-shrink: 0;
+}
+.tools button {
+  flex-shrink: 0;
+}
+.tools h2 {
+  min-width: 0;
+}
+@media (max-width: 1220px) {
+  .tools button span {
+    display: none;
+  }
+  header nav button {
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+}
+@media (max-width: 1050px) and (min-width: 911px) {
+  header nav button {
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 730px) {
+  header nav button {
+    font-size: clamp(9px, 2.4vw, 14px);
+    padding-inline: 2px;
+    gap: 2px;
+  }
+  header nav button .game-icon {
+    width: 14px;
+    height: 14px;
+  }
+  .tools {
+    gap: 4px;
+  }
+  .tools button {
+    padding-inline: 4px;
+  }
+}
+@media (max-width: 540px) {
+  header nav button {
+    flex-direction: column;
+    gap: 3px;
+  }
+  header nav button svg.game-icon {
+    display: block;
+  }
+  .tools button svg.game-icon {
+    width: 15px;
+    height: 15px;
+  }
+  .tools .findDesk {
+    display: none;
+  }
+}

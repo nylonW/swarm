@@ -1,0 +1,353 @@
+/* Each SVG unit is one character pixel. Motion stays on that grid. */
+.eyelids {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .worker .head {
+    animation: breathe var(--breath) steps(1) var(--offset) infinite;
+  }
+  .worker .eyelids {
+    animation: blink var(--blink) steps(1) var(--offset) infinite;
+  }
+  .portrait .eyelids {
+    animation: blink 4.7s steps(1) infinite;
+  }
+  .worker .steam {
+    animation: drift 2.4s steps(5) var(--offset) infinite;
+  }
+  .worker .sitting .handL,
+  .worker .sitting .handR {
+    animation-duration: var(--type);
+    animation-delay: var(--offset);
+  }
+  .pose-typing .head {
+    animation: focus-work 2.8s steps(1) var(--offset) infinite;
+  }
+  .pose-reading .head {
+    animation: read-screen var(--duration) steps(1) var(--delay) both;
+  }
+  .pose-looking .head {
+    animation: look-around var(--duration) steps(1) var(--delay) both;
+  }
+  .pose-rest .head {
+    animation: nod var(--duration) steps(2) var(--delay) both;
+  }
+  .pose-rest .eyelids,
+  .pose-stretch .eyelids {
+    animation: none;
+    opacity: 1;
+  }
+  .pose-rest .zzz {
+    animation: doze 2.7s steps(6) var(--offset) infinite;
+  }
+  .pose-wave .handL,
+  .pose-stretch .handL,
+  .pose-stretch .handR,
+  .pose-thinking .handL,
+  .pose-notes .handL,
+  .pose-notes .handR {
+    opacity: 0;
+  }
+  .pose-wave .raised {
+    animation: hello 0.9s steps(2) infinite alternate;
+    transform-origin: 3px 27px;
+  }
+  .pose-stretch .raised {
+    animation: stretch var(--duration) steps(3) var(--delay) both;
+  }
+  .pose-stretch .head {
+    animation: lift var(--duration) steps(1) var(--delay) both;
+  }
+  .pose-thinking .head {
+    animation: ponder var(--duration) steps(2) var(--delay) both;
+  }
+  .pose-thinking .chin {
+    animation: ponder var(--duration) steps(2) var(--delay) both;
+  }
+  .pose-notes .paper {
+    animation: notes 3s steps(1) infinite;
+  }
+  .pose-notes .head {
+    animation: focus-work 3s steps(1) infinite;
+  }
+  .pose-coffee .sip {
+    animation: sip var(--duration) steps(6) var(--delay) both;
+  }
+  .pose-coffee .reach {
+    animation: reach var(--duration) steps(4) var(--delay) both;
+  }
+  .pose-coffee .handL {
+    animation: release var(--duration) steps(1) var(--delay) both;
+  }
+  .pose-coffee .grip {
+    animation: grip var(--duration) steps(1) var(--delay) both;
+  }
+  .pose-coffee .eyelids {
+    animation: enjoy var(--duration) steps(1) var(--delay) both;
+  }
+  .pose-coffee .head {
+    animation: lift var(--duration) steps(1) var(--delay) both;
+  }
+}
+@keyframes blink {
+  0%,
+  94%,
+  98%,
+  100% {
+    opacity: 0;
+  }
+  95%,
+  97% {
+    opacity: 1;
+  }
+}
+@keyframes breathe {
+  0%,
+  58%,
+  100% {
+    transform: none;
+  }
+  60%,
+  94% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes drift {
+  0% {
+    opacity: 0;
+    transform: translate(0, 1px);
+  }
+  30% {
+    opacity: 0.75;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -5px);
+  }
+}
+@keyframes focus-work {
+  0%,
+  85% {
+    transform: none;
+  }
+  18%,
+  52% {
+    transform: translate(1px, 1px);
+  }
+  60%,
+  79% {
+    transform: translate(1px, 0);
+  }
+}
+@keyframes read-screen {
+  0%,
+  96% {
+    transform: none;
+  }
+  9%,
+  78% {
+    transform: translateX(2px);
+  }
+  45%,
+  66% {
+    transform: translate(2px, 1px);
+  }
+}
+@keyframes look-around {
+  0%,
+  93% {
+    transform: none;
+  }
+  14%,
+  39% {
+    transform: translate(-1px, -1px);
+  }
+  56%,
+  78% {
+    transform: translateX(1px);
+  }
+}
+@keyframes nod {
+  0%,
+  100% {
+    transform: none;
+  }
+  15%,
+  56%,
+  88% {
+    transform: translate(-1px, 3px);
+  }
+  37%,
+  72% {
+    transform: translate(-1px, 2px);
+  }
+}
+@keyframes doze {
+  0% {
+    opacity: 0;
+    translate: -1px 3px;
+  }
+  25%,
+  58% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 2px -3px;
+  }
+}
+@keyframes hello {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+@keyframes stretch {
+  0%,
+  100% {
+    transform: translate(1px, 4px);
+  }
+  24%,
+  75% {
+    transform: translate(-1px, -2px);
+  }
+}
+@keyframes lift {
+  0%,
+  87% {
+    transform: none;
+  }
+  28%,
+  69% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes ponder {
+  0%,
+  100% {
+    transform: none;
+  }
+  29%,
+  72% {
+    transform: translate(1px, -1px);
+  }
+}
+@keyframes notes {
+  0%,
+  80% {
+    transform: none;
+  }
+  40% {
+    transform: translateY(-2px);
+  }
+}
+@keyframes sip {
+  0%,
+  15%,
+  85%,
+  100% {
+    transform: none;
+  }
+  29%,
+  71% {
+    transform: translate(10px, -5px);
+  }
+  40%,
+  64% {
+    transform: translate(17px, -7px);
+  }
+  48%,
+  57% {
+    transform: translate(17px, -8px);
+  }
+}
+@keyframes reach {
+  0%,
+  5%,
+  95%,
+  100% {
+    opacity: 0;
+    transform: translate(5px, 3px);
+  }
+  15%,
+  85% {
+    opacity: 1;
+    transform: translate(-4px, 3px) scaleX(1.35);
+  }
+  30%,
+  70% {
+    opacity: 1;
+    transform: translate(1px, 0);
+  }
+  40%,
+  64% {
+    opacity: 1;
+    transform: translate(6px, -1px);
+  }
+}
+@keyframes release {
+  0%,
+  92% {
+    opacity: 1;
+  }
+  9%,
+  90% {
+    opacity: 0;
+  }
+}
+@keyframes grip {
+  0%,
+  86% {
+    opacity: 0;
+  }
+  15%,
+  85% {
+    opacity: 1;
+  }
+}
+@keyframes enjoy {
+  0%,
+  63% {
+    opacity: 0;
+  }
+  42%,
+  62% {
+    opacity: 1;
+  }
+}
+/* Keep the question badge on the screen side of the desk, clear of the face. */
+.desk .bubble {
+  left: 60%;
+  top: 6%;
+}
+.desk:has(.worker.flipped) .bubble {
+  left: 26%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .desk .cursor {
+    position: absolute;
+    left: 56%;
+    top: 34%;
+    width: 4%;
+    height: 4%;
+    background: #a1f7e3;
+    box-shadow: 0 0 4px #46e9cf;
+    animation: terminal 0.96s steps(1) var(--phase) infinite;
+    pointer-events: none;
+  }
+  .desk:has(.worker.flipped) .cursor {
+    left: 40%;
+  }
+}
+@keyframes terminal {
+  0%,
+  54% {
+    opacity: 1;
+  }
+  55%,
+  100% {
+    opacity: 0;
+  }
+}

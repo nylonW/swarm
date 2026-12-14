@@ -1,0 +1,676 @@
+/* Swarm's interface uses the same dusk, brass and slate as the game world. */
+:root {
+  --pixel: 'Pixelify Sans Variable', monospace;
+  --mono: 'IBM Plex Mono', monospace;
+  --ink: #100f23;
+  --sky: #282941;
+  --gold: #ffd576;
+  --paper: #fff1d2;
+  --slate: #323450;
+  --sub: #bdc4df;
+  --edge: #515578;
+  --bg: #18182b;
+  --accent: var(--gold);
+  --step: polygon(
+    0 4px,
+    2px 4px,
+    2px 2px,
+    4px 2px,
+    4px 0,
+    calc(100% - 4px) 0,
+    calc(100% - 4px) 2px,
+    calc(100% - 2px) 2px,
+    calc(100% - 2px) 4px,
+    100% 4px,
+    100% calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 4px),
+    calc(100% - 2px) calc(100% - 2px),
+    calc(100% - 4px) calc(100% - 2px),
+    calc(100% - 4px) 100%,
+    4px 100%,
+    4px calc(100% - 2px),
+    2px calc(100% - 2px),
+    2px calc(100% - 4px),
+    0 calc(100% - 4px)
+  );
+  font: 500 16px/1.25 var(--pixel);
+}
+body {
+  background: var(--bg);
+}
+button,
+.mark,
+.row,
+.card,
+.panel,
+.toast,
+.cluster,
+.portrait,
+input,
+textarea,
+.sign,
+small,
+.project-count,
+.bubble,
+.nametag,
+.pending,
+.floor-number,
+.stairs button span {
+  border-radius: 0;
+}
+button {
+  font-family: var(--pixel);
+  transition: none;
+  color: var(--paper);
+}
+button:focus-visible {
+  outline: 2px solid #fff3b1;
+  outline-offset: -3px;
+}
+button:active:not(:disabled) {
+  translate: 0 2px;
+}
+.game-icon {
+  width: 1.15em;
+  height: 1.15em;
+  filter: drop-shadow(0 2px 0 #12112680);
+  stroke: none;
+}
+header,
+footer,
+.tools,
+.panelTitle {
+  background: linear-gradient(
+    #424662 0 2px,
+    #2a2c46 2px 5px,
+    #22253d 5px calc(100% - 6px),
+    #1b1b32 calc(100% - 6px) calc(100% - 3px),
+    #494865 calc(100% - 3px) calc(100% - 1px),
+    #111128 calc(100% - 1px)
+  );
+  box-shadow: 0 3px var(--ink);
+  border: 0;
+}
+header {
+  height: 68px;
+  padding: 0 1.4%;
+  gap: 8px;
+}
+.brand {
+  font:
+    700 25px/1 'Silkscreen',
+    var(--pixel);
+  letter-spacing: -2px;
+  color: var(--gold);
+  text-shadow:
+    0 3px #8f4e3e,
+    2px 4px var(--ink);
+  gap: 8px;
+}
+.brand img {
+  width: 38px;
+  filter: drop-shadow(0 3px 0 #100c20);
+}
+.brand:hover {
+  color: #fff3b6;
+}
+nav {
+  gap: 4px;
+}
+nav button,
+header .icon,
+.tools button {
+  font: 550 16px/1 var(--pixel);
+  color: #dad9ed;
+  padding: 11px 12px;
+  text-shadow: 0 2px var(--ink);
+}
+nav button .game-icon,
+header .game-icon,
+.tools button .game-icon {
+  width: 20px;
+  height: 20px;
+}
+nav button:hover,
+.tools button:hover,
+.icon:hover,
+footer button:hover,
+.cluster button:hover {
+  background: #393b58;
+  color: #fff4db;
+  box-shadow: inset 0 -2px #191a32;
+}
+nav button.active,
+.panel button.selected,
+.tools button.selected {
+  background: #3e3a51;
+  color: var(--gold);
+  box-shadow:
+    inset 0 0 0 2px #deb36a,
+    inset 0 -5px #7f5249,
+    inset 0 4px #57475c;
+  clip-path: var(--step);
+  border: 0;
+}
+.project-count,
+small {
+  background: #17182c;
+  border: 1px solid #555673;
+  font: 600 13px/1 var(--pixel);
+  padding: 3px 5px;
+  color: var(--gold);
+}
+.line {
+  height: 27px;
+  background: #15162b;
+  box-shadow: 2px 0 #41435f;
+  margin: 0 8px;
+}
+header .icon,
+.panel button:not(.row),
+.toast,
+.empty-status button {
+  background: #383d5e;
+  border: 2px solid #141328;
+  box-shadow:
+    inset 2px 2px #676e91,
+    inset -2px -3px #24253e,
+    0 2px #0f0f22;
+  color: #fff1d9;
+  padding: 9px 13px;
+  font-size: 16px;
+}
+header .icon {
+  padding: 9px;
+}
+header .icon:hover,
+.panel button:not(.row):hover,
+.empty-status button:hover {
+  background: #494f76;
+  color: #fff8df;
+}
+header .primary,
+.panel button.primary {
+  padding: 10px 15px;
+  background: #ffc75a;
+  color: #392035;
+  box-shadow:
+    inset 2px 2px #ffe99b,
+    inset -2px -4px #cd793f,
+    0 2px var(--ink);
+  border: 2px solid #151125;
+  font: 700 17px/1 var(--pixel);
+}
+header .primary:hover,
+.panel button.primary:hover {
+  background: #ffdf80;
+  color: #412535;
+}
+.panel button.danger,
+.panelTitle button:not(.row) {
+  background: #994752;
+  box-shadow:
+    inset 2px 2px #de7b74,
+    inset -2px -4px #612e44,
+    0 2px var(--ink);
+  color: #fff2db;
+}
+.panel button.danger:hover,
+.panelTitle button:not(.row):hover {
+  background: #b5595e;
+}
+.panel button.selected {
+  box-shadow:
+    inset 0 0 0 2px #e9bd73,
+    inset 0 -5px #795040;
+  color: var(--gold);
+}
+footer {
+  height: 48px;
+  box-shadow: 0 -3px var(--ink);
+}
+footer button,
+footer .hint,
+.dim {
+  font: 500 14px/1 var(--pixel);
+  color: #cdcfe7;
+}
+.location,
+.connection {
+  color: var(--paper);
+  font-size: 15px;
+}
+.location .game-icon:first-child {
+  width: 21px;
+  height: 21px;
+}
+.stat i,
+.nametag i,
+.connection i,
+.state:before {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  box-shadow:
+    inset 2px 2px #ffffff5e,
+    inset -1px -2px #201d4744,
+    0 0 0 2px var(--ink);
+}
+.connection i {
+  box-shadow:
+    inset 2px 2px #ffffff81,
+    0 0 0 2px var(--ink),
+    0 0 8px var(--status);
+}
+/* World labels are small enamel signs with a dark drop under the rim. */
+.sign,
+.nametag,
+.cluster,
+.stairs button span {
+  border: 2px solid var(--ink);
+  background: #22233c;
+  box-shadow:
+    inset 2px 2px #595b80,
+    inset -2px -2px #393b59,
+    0 3px #151128;
+  color: #fff4de;
+}
+.mark {
+  box-shadow:
+    inset 0 0 0 1px #0005,
+    inset 0 2px #fff2;
+}
+.sign {
+  font: 600 16px/1 var(--pixel);
+  letter-spacing: 0;
+  padding: 0.45em 0.82em 0.45em 0.48em;
+  transition: none;
+  gap: 0.48em;
+  text-shadow: 0 2px var(--ink);
+}
+.scene .sign {
+  font-size: clamp(13px, 1.22vw, 22px);
+}
+.scene .sign .title {
+  max-width: 14vw;
+}
+.census {
+  border-color: #535473;
+  font: 500 0.9em/1 var(--pixel);
+  color: #f3e7d9;
+}
+.pending,
+.bubble {
+  border: 2px solid var(--ink);
+  font: 700 15px/1 var(--pixel);
+  box-shadow:
+    inset 2px 2px #fff8,
+    0 2px #211a38;
+}
+.cluster {
+  gap: 3px;
+  padding: 4px;
+}
+.cluster button {
+  font-size: 15px;
+  padding: 6px;
+}
+.cluster button:last-child {
+  border-radius: 0;
+  border-left: 2px solid #494b69;
+}
+.office {
+  background-color: #17182d;
+  background-image: radial-gradient(#30304a 1px, transparent 1px);
+  background-size: 8px 8px;
+}
+.tools {
+  padding: 8px 1.25%;
+  background-color: #262741;
+}
+.tools h2 {
+  color: var(--paper);
+  text-shadow: 0 2px var(--ink);
+  letter-spacing: 0;
+}
+.tools .mark {
+  width: 30px;
+  height: 30px;
+}
+.beam {
+  font-size: clamp(11px, 3.55cqw, 18px);
+}
+.desk .nametag {
+  font: 550 clamp(11px, 3.5cqw, 17px)/1 var(--pixel);
+  padding: 1cqw 2cqw;
+  gap: 1.45cqw;
+  box-shadow:
+    inset 0 0 0 1px #535371,
+    0 1px #100f24;
+  border-width: 1px;
+}
+.desk .nametag i {
+  width: 1.85cqw;
+  height: 1.85cqw;
+  box-shadow: inset 1px 1px #fff6;
+}
+.desk .nametag b {
+  font-weight: 550;
+}
+.overlay {
+  backdrop-filter: none;
+  background: #0908228a;
+  z-index: 30;
+}
+.panel {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 40;
+  outline: none;
+  background: #1b1d32;
+  box-shadow:
+    -3px 0 #101024,
+    -7px 0 #494662,
+    -10px 0 var(--ink),
+    -14px 0 #110d2366;
+  color: #f6ead7;
+  border-left: 2px solid #74708c;
+  animation: appear 0.14s steps(5);
+}
+.panelTitle {
+  min-height: 68px;
+  padding: 10px 16px;
+  box-shadow: 0 3px var(--ink);
+  z-index: 1;
+}
+.panelTitle > .game-icon {
+  height: 28px;
+  width: 28px;
+}
+.panelTitle button:not(.row) {
+  padding: 7px;
+}
+h2,
+h3 {
+  font: 600 20px/1.15 var(--pixel);
+  letter-spacing: 0;
+}
+h3 {
+  font-size: 18px;
+}
+.panelTitle h2 {
+  font-size: 23px;
+  text-shadow: 0 2px var(--ink);
+}
+.content {
+  gap: 15px;
+  padding: 18px;
+  scrollbar-color: #606083 #202035;
+}
+.panel .stack {
+  gap: 9px;
+}
+.card,
+.row,
+.identity {
+  border: 2px solid #111228;
+  background: #2a2e47;
+  box-shadow:
+    inset 2px 2px #454968,
+    inset -2px -2px #22243c,
+    0 2px #141428;
+  padding: 13px;
+}
+.row:hover {
+  background: #393b55;
+  border-color: var(--gold);
+}
+.row .entry {
+  gap: 4px;
+}
+.row .entry b {
+  font-size: 16px;
+  font-weight: 550;
+  color: var(--paper);
+}
+.row .mark {
+  box-shadow: inset 0 0 0 2px #14142a;
+  width: 38px;
+  height: 38px;
+}
+.portrait {
+  background: linear-gradient(#45476a 62%, #353958 62%);
+  border: 2px solid var(--ink);
+  box-shadow: inset 0 0 0 2px #79769a;
+  width: 46px;
+  height: 46px;
+}
+.identity {
+  gap: 12px;
+}
+.identity .entry {
+  gap: 4px;
+}
+.identity h3 {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.panel .state {
+  font: 600 14px/1 var(--pixel);
+  gap: 7px;
+}
+.panel input,
+.panel textarea,
+.findDesk {
+  border: 2px solid var(--ink);
+  background: #18192e;
+  box-shadow:
+    inset 2px 3px #0f1022,
+    0 2px #454763;
+  font: 400 14px/1.55 var(--mono);
+  color: #fff2d6;
+  padding: 9px 12px;
+}
+.findDesk {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+.panel input:focus,
+.panel textarea:focus,
+.findDesk:focus {
+  border-color: #dbab65;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #aaaec9;
+}
+.panel input[type='checkbox'] {
+  appearance: none;
+  padding: 0;
+  width: 20px;
+  height: 20px;
+}
+.panel input[type='checkbox']:checked {
+  background: #78deba;
+  box-shadow: inset 0 0 0 3px #262544;
+}
+.panel label {
+  font: 500 16px/1.3 var(--pixel);
+}
+p,
+.md,
+.sub,
+.md p {
+  font: 400 13px/1.55 var(--mono);
+}
+.md,
+.md p {
+  color: #ecebfa;
+}
+.md code {
+  font-family: var(--mono);
+}
+.md p + p {
+  margin-top: 9px;
+}
+.md h1,
+.md h2,
+.md h3 {
+  font-family: var(--pixel);
+  color: var(--gold);
+}
+.panel .row p {
+  font-size: 12px;
+}
+.chat-user {
+  border-left: 4px solid #f8c46b;
+}
+.chat-assistant {
+  border-left: 4px solid #79d5c2;
+}
+.panel progress {
+  appearance: none;
+  height: 12px;
+  border: 2px solid var(--ink);
+}
+.panel progress::-webkit-progress-bar {
+  background: #16162d;
+}
+.panel progress::-webkit-progress-value {
+  background: repeating-linear-gradient(90deg, #6fe2b5 0 11px, #333553 11px 13px);
+}
+.toast {
+  color: var(--mint);
+  max-width: 92vw;
+}
+.post canvas {
+  border-radius: 0;
+}
+@media (max-width: 1380px) {
+  header {
+    gap: 4px;
+  }
+  nav button {
+    gap: 7px;
+    font-size: 15px;
+    padding: 11px 8px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand img {
+    width: 32px;
+  }
+}
+@media (max-width: 1110px) {
+  nav button {
+    gap: 5px;
+    font-size: 14px;
+    padding: 11px 6px;
+  }
+  nav button .game-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .brand {
+    font-size: 19px;
+  }
+  .line {
+    margin: 0 3px;
+  }
+  header .primary,
+  header .icon {
+    padding: 9px;
+  }
+  .tools button {
+    padding: 9px 6px;
+  }
+}
+@media (max-width: 1040px) {
+  nav button svg {
+    display: none;
+  }
+}
+@media (max-width: 910px) {
+  header {
+    height: 102px;
+    padding: 6px 12px 4px;
+  }
+  nav button svg {
+    display: block;
+  }
+  nav button {
+    font-size: 14px;
+  }
+  .tools button {
+    font-size: 14px;
+  }
+  .brand {
+    font-size: 22px;
+  }
+  .scene .sign .title {
+    max-width: 96px;
+  }
+  .scene .sign {
+    font-size: 13px;
+  }
+}
+@media (max-width: 670px) {
+  header {
+    padding: 6px 7px 5px;
+  }
+  .panel {
+    border: 0;
+  }
+  .content {
+    padding: 12px;
+  }
+  .project-count {
+    display: none;
+  }
+  nav button {
+    font-size: clamp(9px, 2.95vw, 13px);
+    padding: 5px 2px;
+    gap: 3px;
+  }
+  .tools {
+    padding: 9px 6px;
+  }
+  .tools button .game-icon {
+    width: 17px;
+    height: 17px;
+  }
+  .tools h2 {
+    font-size: 15px;
+  }
+  footer button,
+  .location {
+    font-size: 12px;
+  }
+  .connection {
+    font-size: 0;
+  }
+  .stat {
+    padding: 6px;
+  }
+  .panel button:not(.row) {
+    font-size: 15px;
+    padding: 8px 10px;
+  }
+  .panel .identity .entry {
+    flex: 1;
+  }
+  .panel .identity .state {
+    margin-left: 4px;
+  }
+  .scene .sign {
+    font-size: 12px;
+  }
+  .city-grid {
+    --height: calc(420px * var(--zoom));
+  }
+  .city-grid:has(.block:only-child) {
+    --height: calc(max(420px, 100cqh) * var(--zoom));
+    width: calc(max(680px, 138cqh) * var(--zoom));
+  }
+}

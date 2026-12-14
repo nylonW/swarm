@@ -1,0 +1,114 @@
+.mark {
+  background: color-mix(in srgb, var(--tone) 14%, #121525);
+  color: var(--tone);
+  width: 2em;
+  height: 2em;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  border-radius: 0.42em;
+}
+.mark svg {
+  width: 1.34em;
+  height: 1.34em;
+}
+.sign {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 0.62em;
+  font:
+    650 clamp(13px, 1.15vw, 20px)/1 'Inter Variable',
+    Arial,
+    sans-serif;
+  letter-spacing: -0.03em;
+  color: white;
+  background: linear-gradient(180deg, #20253a, #121525);
+  border: 1.5px solid #737996;
+  box-shadow:
+    0 0 0 2px #090b18,
+    0 0.28em #0a0c1a,
+    0 0.6em 1em #090c2080;
+  border-radius: 0.7em;
+  padding: 0.45em 0.82em 0.45em 0.5em;
+  white-space: nowrap;
+  transition: 0.18s;
+}
+.sign .title {
+  max-width: 12vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.census {
+  display: flex;
+  align-items: center;
+  gap: 0.32em;
+  font-size: 0.86em;
+  color: #d7d9e8;
+  border-left: 1px solid #42465a;
+  padding-left: 0.72em;
+  font-weight: 550;
+}
+.census svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+.pending {
+  position: absolute;
+  right: -0.48em;
+  top: -0.55em;
+  background: #ffca59;
+  color: #31233a;
+  display: grid;
+  place-items: center;
+  border: 2px solid #171525;
+  border-radius: 50%;
+  font-weight: 850;
+  font-size: 0.85em;
+  width: 1.55em;
+  height: 1.55em;
+}
+.sprite {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+.pawn {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  width: 2.4%;
+  filter: drop-shadow(0 2px 0 #120e2299);
+  pointer-events: none;
+}
+.pawn:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  background: #08071588;
+  bottom: -4%;
+  width: 96%;
+  height: 17%;
+  border-radius: 100%;
+}
+.worker {
+  position: absolute;
+}
+.sitting .handL,
+.sitting .handR,
+.walking .left,
+.walking .right {
+  animation: type 0.24s steps(2) infinite alternate;
+}
+.sitting .handR,
+.walking .right {
+  animation-direction: alternate-reverse;
+}
+@keyframes type {
+  to {
+    transform: translateY(-1px);
+  }
+}

@@ -1,0 +1,129 @@
+.panel:has(.handbook) {
+  width: min(100%, 850px);
+}
+.panel .content:has(> .handbook) {
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+}
+.handbook {
+  display: grid;
+  grid-template-columns: minmax(200px, 30%) minmax(0, 1fr);
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.handbook > aside,
+.handbook > section {
+  overflow-y: auto;
+  padding: 18px;
+}
+.handbook > aside {
+  background: #22243c;
+  box-shadow: inset -3px 0 var(--ink);
+  padding: 15px 12px;
+}
+.handbook > .stack > *,
+.handbook .stack > button {
+  flex-shrink: 0;
+}
+.handbook .book-label {
+  color: var(--mint);
+  font: 500 12px/1.6 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 6px;
+}
+.handbook h2 {
+  margin: 4px 0 8px;
+  font: 650 25px/1.12 var(--pixel);
+}
+.handbook .book-index {
+  display: grid;
+  gap: 4px;
+}
+.handbook .row {
+  line-height: 1.24;
+  padding: 9px;
+  gap: 7px;
+}
+.handbook .row[aria-current='true'] {
+  border-color: #daa054;
+  background: #433448;
+  box-shadow:
+    inset 2px 2px #735156,
+    inset -2px -2px #281e33;
+}
+.handbook .book-star,
+.handbook .row[aria-current='true'],
+.handbook summary,
+.handbook a {
+  color: var(--gold);
+}
+.handbook small {
+  color: var(--sub);
+  font: 400 12px/1.4 var(--mono);
+}
+.handbook .book-brief {
+  white-space: pre-wrap;
+  font: 400 13px/1.6 var(--mono);
+}
+.handbook .md {
+  white-space: normal;
+  user-select: text;
+}
+.handbook .md p {
+  white-space: pre-wrap;
+}
+.handbook .md :is(ul, ol) {
+  padding-left: 1.6em;
+}
+.handbook .md > * + * {
+  margin-top: 12px;
+}
+.handbook .md pre {
+  padding: 10px;
+  color: var(--mint);
+  background: var(--ink);
+}
+.handbook .md blockquote {
+  border-left: 3px solid var(--gold);
+  padding-left: 12px;
+  margin-inline: 0;
+}
+.handbook .book-pin {
+  flex-direction: row;
+  align-items: center;
+}
+.handbook select {
+  font: 400 14px/1.55 var(--mono);
+  border-radius: 0;
+  background: #18192e;
+}
+.handbook summary {
+  cursor: pointer;
+  padding: 8px 0;
+}
+.handbook summary .game-icon {
+  margin-right: 4px;
+  vertical-align: middle;
+}
+.handbook .sub {
+  margin: 0;
+}
+.handbook [role='alert'] {
+  color: #ffb799;
+}
+@media (max-width: 650px) {
+  .handbook {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .handbook > aside {
+    padding: 9px 12px;
+    max-height: min(34dvh, 220px);
+    box-shadow: inset 0 -3px var(--ink);
+  }
+  .handbook > section {
+    padding: 12px;
+  }
+}
