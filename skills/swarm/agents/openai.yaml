@@ -1,0 +1,4 @@
+interface:
+  display_name: "Swarm"
+  short_description: "Share project direction and report reviewable agent work"
+  default_prompt: "Use $swarm to check the pinned brief and submit a checkpoint with evidence."
