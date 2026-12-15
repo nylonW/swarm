@@ -78,9 +78,11 @@ function prepare(p) {
 }
 export function snapshot() {
   const { projects, error, exclude } = t3.live()
-  const { projects: live, issues } = state.enabled.length
-    ? providers.standalone({ projects, exclude: exclude || new Set(), enabled: state.enabled })
-    : { projects, issues: [] }
+  const { projects: live, issues } = providers.standalone({
+    projects,
+    exclude: exclude || new Set(),
+    enabled: state.enabled,
+  })
   const order = (state.order ??= [])
   const prior = order.length
   const positions = new Map(order.map((id, i) => [id, i]))
@@ -243,6 +245,7 @@ export async function action(b) {
       throw Error('Unknown provider.')
     state.enabled = state.enabled.filter((s) => s !== b.source)
     if (b.enabled) state.enabled.push(b.source)
+    else if (b.source === 'codex') providers.standalone() // Stop archive reads immediately on opt-out.
     save()
     return { ok: true }
   }

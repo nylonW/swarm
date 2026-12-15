@@ -1,6 +1,9 @@
-import { openSync, readSync, closeSync, createReadStream } from 'node:fs'
+import { openSync, readSync, closeSync, createReadStream, constants } from 'node:fs'
 import { createInterface } from 'node:readline'
 import { basename, isAbsolute, resolve } from 'node:path'
+import { Transform } from 'node:stream'
+import { pipeline } from 'node:stream/promises'
+import * as zlib from 'node:zlib'
 
 const uuid = /[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i
 const parse = (s) => {
@@ -31,7 +34,9 @@ class Transcript {
     this.messages = []
     this.steps = []
     this.checkpoints = []
-    this.nativeId = basename(path, '.jsonl').match(uuid)?.[0]
+    this.nativeId = basename(path, path.endsWith('.jsonl.zst') ? '.jsonl.zst' : '.jsonl').match(
+      uuid,
+    )?.[0]
     this.child = path.match(/[/\\]subagents[/\\]agent-([\w-]+)\.jsonl$/)?.[1]
     this.status = 'Idle'
   }
@@ -282,7 +287,72 @@ export function summary(source, path, stat) {
   }
 }
 
+async function decoder() {
+  if (zlib.createZstdDecompress) return zlib.createZstdDecompress()
+  // Node 22.14 predates the built-in decoder. The packaged Mac runtime uses native Zstd.
+  const { Decompress } = await import('fzstd')
+  const stream = new Transform({
+    transform(chunk, _, done) {
+      try {
+        unpack.push(chunk)
+        done()
+      } catch (error) {
+        done(error)
+      }
+    },
+    flush(done) {
+      try {
+        unpack.push(new Uint8Array(), true)
+        done()
+      } catch (error) {
+        done(error)
+      }
+    },
+  })
+  const unpack = new Decompress((chunk) => stream.push(chunk))
+  return stream
+}
+
+async function compressedView(path, signal) {
+  const view = new Transcript('codex', path)
+  const unpack = await decoder()
+  const file = createReadStream(path, { flags: constants.O_RDONLY | constants.O_NOFOLLOW })
+  await pipeline(
+    file,
+    unpack,
+    async (chunks) => {
+      // Keep at most one bounded record. Media and tool results can span megabytes.
+      let line = ''
+      for await (const chunk of chunks.setEncoding('utf8')) {
+        let start = 0
+        while (start < chunk.length) {
+          const end = chunk.indexOf('\n', start)
+          if (line !== null) {
+            const part = chunk.slice(start, end === -1 ? undefined : end)
+            line = line.length + part.length <= 1024 * 1024 ? line + part : null
+          }
+          if (end === -1) break
+          view.ingest(line || '')
+          line = ''
+          start = end + 1
+        }
+      }
+      if (line) view.ingest(line)
+    },
+    { signal },
+  )
+  return view
+}
+
+export async function compressedSummary(path, stat, signal) {
+  return (await compressedView(path, signal)).summary(stat)
+}
+
 export async function transcript(source, path) {
+  if (source === 'codex' && path.endsWith('.jsonl.zst')) {
+    const { messages, steps, planRun, checkpoints } = await compressedView(path)
+    return { messages, steps, planRun, checkpoints, questions: [] }
+  }
   const view = new Transcript(source, path)
   const lines = createInterface({ input: createReadStream(path), crlfDelay: Infinity })
   for await (const line of lines) view.ingest(line)

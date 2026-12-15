@@ -16,6 +16,7 @@
 - **Handbook** stores nested Markdown pages, revisions, reusable templates, search and approved agent contributions. Pin direction to attach up to 4,000 characters to Swarm instructions. Answers to pending questions go through unchanged. Agents starting directly in another app need the reporting instructions or a request to read the brief. Pages move between projects only through explicit copies.
 - An open session retains its own identity. When a delegate finishes, the next matching role under the same manager can reuse its character and desk identity. Concurrent assignments stay separate. The new session sees a short prior task, result and decision in Swarm's briefing. It never inherits the old conversation automatically. Archived workers and provider-managed children remain read-only.
 - **City settings** can import local Codex and Claude Code session logs by folder. Active standalone sessions are read-only. Eligible idle sessions resume via their local CLI. Sessions owned by T3 are excluded where identifiable. Logs cannot guarantee live status or expose remote-only work.
+- Codex imports include plain `.jsonl` sessions and compressed `.jsonl.zst` history. Compressed files are indexed in the background. Reopen a compressed session in Codex to resume work. If both files exist, Swarm uses the live log.
 
 ## Direct work
 

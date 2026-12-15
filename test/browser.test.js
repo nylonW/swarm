@@ -14,7 +14,11 @@ test(
     t.after(close)
     const b = await chromium.launch({ executablePath: browserPath })
     t.after(() => b.close())
-    const page = await b.newPage({ viewport: { width: 1366, height: 800 } })
+    const page = await b.newPage({
+      viewport: { width: 1366, height: 800 },
+      locale: 'en-US',
+      timezoneId: 'UTC',
+    })
     const errors = []
     page.on('pageerror', (err) => errors.push(err.message))
     page.setDefaultTimeout(7500)

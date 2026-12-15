@@ -4,11 +4,13 @@ import { accessSync, constants, lstatSync, readdirSync, readFileSync, statSync }
 import { homedir } from 'node:os'
 import { basename, delimiter, isAbsolute, join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
-import { summary, transcript } from './provider-logs.js'
+import { compressedSummary, summary, transcript } from './provider-logs.js'
 
 const sources = ['codex', 'claude']
 const sessions = new Map()
 const cache = new Map()
+const archives = new Map()
+let indexing = false
 const active = new Set()
 const failed = new Map()
 const claudeHome = () => process.env.CLAUDE_CONFIG_DIR || join(homedir(), '.claude')
@@ -60,11 +62,15 @@ export function detection() {
   return { codex: !!binary('codex'), claude: !!binary('claude') }
 }
 
-function* logs(dir, depth) {
+function* logs(dir, depth, codex) {
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = join(dir, entry.name)
-    if (depth && entry.isDirectory()) yield* logs(path, depth - 1)
-    else if (entry.isFile() && entry.name.endsWith('.jsonl')) yield path
+    if (depth && entry.isDirectory()) yield* logs(path, depth - 1, codex)
+    else if (
+      entry.isFile() &&
+      (entry.name.endsWith('.jsonl') || (codex && entry.name.endsWith('.jsonl.zst')))
+    )
+      yield path
   }
 }
 function stamp(stat) {
@@ -77,7 +83,32 @@ function accessibleFolder(cwd) {
     return false
   }
 }
-function scan(source, issues, seen) {
+// Index the newest archives first, one stream at a time, outside the synchronous
+// dashboard refresh. Each result belongs only to its original file stamp.
+async function indexArchives() {
+  if (indexing) return
+  indexing = true
+  try {
+    while (archives.size) {
+      const [path, item] = archives.entries().next().value
+      archives.delete(path)
+      item.controller = new AbortController()
+      try {
+        item.entry = await compressedSummary(path, item.stat, item.controller.signal)
+        if (!item.entry) item.unreadable = true
+      } catch {
+        item.unreadable = true
+      } finally {
+        item.pending = false
+        delete item.controller
+      }
+    }
+  } finally {
+    indexing = false
+  }
+}
+
+function scan(source, issues, seen, skip) {
   const root =
     source === 'codex'
       ? join(process.env.CODEX_HOME || join(homedir(), '.codex'), 'sessions')
@@ -85,19 +116,41 @@ function scan(source, issues, seen) {
   const entries = []
   let unreadable = 0
   try {
-    for (const path of logs(root, 3)) {
+    const paths = new Set(logs(root, 3, source === 'codex'))
+    let pending = 0
+    const added = []
+    for (const path of paths) {
       try {
+        const compressed = path.endsWith('.jsonl.zst')
+        // Codex can temporarily keep both versions while resuming a session.
+        if (compressed && paths.has(path.slice(0, -4))) continue
         const stat = lstatSync(path)
         if (!stat.isFile()) continue
         seen.add(path)
         const key = stamp(stat)
-        if (cache.get(path)?.key !== key) cache.set(path, { key, entry: summary(source, path, stat) })
-        const entry = cache.get(path).entry
+        if (cache.get(path)?.key !== key) {
+          cache.get(path)?.controller?.abort()
+          if (compressed) {
+            const item = { key, stat, pending: true }
+            cache.set(path, item)
+            added.push([path, item])
+          } else cache.set(path, { key, entry: summary(source, path, stat) })
+        }
+        const { entry, pending: waiting, unreadable: error } = cache.get(path)
+        if (waiting || error) {
+          // Don't expose a T3 descendant while its parent's origin is unknown.
+          skip.add(basename(path, '.jsonl.zst').slice(-36))
+          if (waiting) pending++
+          else unreadable++
+        }
         if (entry) entries.push({ ...entry, key })
       } catch {
         unreadable++
       }
     }
+    if (pending) issues.push('Indexing ' + pending + ' compressed Codex sessions.')
+    for (const [path, item] of added.sort((a, b) => b[1].stat.mtimeMs - a[1].stat.mtimeMs))
+      archives.set(path, item)
   } catch (e) {
     if (e.code !== 'ENOENT') issues.push('Cannot open ' + source + ' session directory.')
   }
@@ -113,11 +166,11 @@ export function standalone({ projects = [], exclude = new Set(), enabled = [] } 
   sessions.clear()
   for (const source of sources) {
     if (!enabled.includes(source)) continue
-    const entries = scan(source, issues, seen)
+    const skip = new Set(exclude)
+    const entries = scan(source, issues, seen, skip)
     const bin = binary(source)
     const owners = source === 'claude' ? claudeOwners() : new Map()
     if (!bin) issues.push(source + ' CLI unavailable. Session history is read-only.')
-    const skip = new Set(exclude)
     for (const entry of entries) if (entry.hidden) skip.add(entry.nativeId)
     // Exclude the whole subtree even if only its root was registered by T3.
     let count
@@ -147,6 +200,8 @@ export function standalone({ projects = [], exclude = new Set(), enabled = [] } 
         issues.push(source + ' could not finish a turn. Check the original session.')
       } else failed.delete(agent.id)
       if (entry.child) current.readonlyReason = 'Steer this worker through its parent session.'
+      else if (entry.path.endsWith('.jsonl.zst'))
+        current.readonlyReason = 'Reopen this compressed session in Codex to resume it.'
       else if (current.status === 'Working')
         current.readonlyReason =
           'A turn is in progress. Steer it in the original app or wait for completion.'
@@ -159,7 +214,13 @@ export function standalone({ projects = [], exclude = new Set(), enabled = [] } 
       else p.agents.push(current)
     }
   }
-  for (const path of cache.keys()) if (!seen.has(path)) cache.delete(path)
+  for (const [path, item] of cache)
+    if (!seen.has(path)) {
+      item.controller?.abort()
+      archives.delete(path)
+      cache.delete(path)
+    }
+  if (archives.size) void indexArchives()
   return { projects: result, issues }
 }
 function lookup(agent) {

@@ -62,6 +62,17 @@ The **Inbox** gathers checkpoints, questions, blockers and handbook proposals. P
 
 Swarm leaves task creation, staffing and permission approvals in the coding tools. Worker animations reflect the most recently recorded state. They can lag behind a running session.
 
+### More parallel workers in standalone Codex
+
+Enable **City settings → Standalone sessions → Codex** to see local Codex sessions in Swarm. To allow up to 10 concurrent subagents per Codex session, open `~/.codex/config.toml` and add this at the end of the file:
+
+```toml
+[agents]
+max_concurrent_threads_per_session = 10
+```
+
+If `[agents]` already exists, set the value in that section instead of adding a second table. Replace the legacy `max_threads` setting if present. Start a new Codex session and explicitly ask it to delegate independent tasks in parallel. This is a ceiling, excluding the main agent. Codex decides how many workers to use. See [Codex subagent settings](https://developers.openai.com/codex/subagents/).
+
 ## Local data and privacy
 
 Swarm is a single-user app. The local dashboard can read project information and send commands to your agents. **Keep the dashboard on loopback.** Other processes on your machine can access it. Use the separate read-only connector for a chat integration.

@@ -304,3 +304,109 @@ test('CLI rejection is surfaced and clears when the transcript advances', async 
   appendFileSync(path, lines(event('task_complete', { turn_id: 't2' })))
   assert.equal(read().status, 'Idle')
 })
+
+// A single raw block in a Zstandard frame works even on Node 22.14, which
+// doesn't ship a Zstandard encoder.
+function archive(path) {
+  const data = readFileSync(path)
+  assert.ok(data.length < 128 * 1024)
+  const frame = Buffer.alloc(12)
+  frame.writeUInt32LE(0xfd2fb528)
+  frame[4] = 0xa0
+  frame.writeUInt32LE(data.length, 5)
+  frame.writeUIntLE(data.length * 8 + 1, 9, 3)
+  writeFileSync(path + '.zst', Buffer.concat([frame, data]))
+  rmSync(path)
+}
+
+async function indexed() {
+  const read = () => standalone({ enabled: ['codex'] })
+  for (let i = 0; i < 100; i++) {
+    const snapshot = read()
+    if (!snapshot.issues.some((s) => s.startsWith('Indexing'))) return snapshot
+    await new Promise((resolve) => setTimeout(resolve, 10))
+  }
+  assert.fail('Codex indexing did not finish')
+}
+
+test('standalone Codex keeps compressed managers, worker history and live replacements together', async (t) => {
+  const { codex } = setup(t)
+  const manager = randomUUID()
+  const worker = randomUUID()
+  archive(codex(manager, {}, event('user_message', { message: 'Build recap' }), event('task_complete')))
+  const meta = {
+    source: { subagent: { thread_spawn: { parent_thread_id: manager, agent_nickname: 'Milo' } } },
+    subagent_history_start_ordinal: 1,
+  }
+  archive(
+    codex(
+      worker,
+      meta,
+      event('user_message', { message: 'inherited' }),
+      event('task_started', { turn_id: 'child' }),
+      row('turn_context', { model: 'gpt-6.3-astra' }),
+      event('task_complete', { last_agent_message: 'Export ready 🐾' }),
+    ),
+  )
+  assert.deepEqual(standalone().projects, [])
+  const { projects } = await indexed()
+  assert.equal(projects.length, 1)
+  const { agents, past } = projects[0]
+  assert.equal(agents.length, 1)
+  assert.equal(agents[0].name, 'Build recap')
+  await assert.rejects(send(agents[0], 'hi'), /compressed session/)
+  assert.equal(past.length, 1)
+  assert.equal(past[0].parentId, agents[0].id)
+  assert.equal(past[0].model, 'gpt-6.3-astra')
+  assert.equal(past[0].name, 'Milo')
+  assert.deepEqual(
+    (await history(past[0])).messages.map((m) => m.text),
+    ['Export ready 🐾'],
+  )
+  await assert.rejects(send(past[0], 'hi'), /parent session/)
+  codex(
+    worker,
+    meta,
+    event('user_message', { message: 'inherited' }),
+    event('task_started', { turn_id: 'live' }),
+  )
+  const live = (await indexed()).projects[0]
+  assert.equal(live.agents.length, 2)
+  assert.equal(live.past.length, 0)
+  assert.equal(live.agents.find((a) => a.nativeId === worker).run, 'live')
+})
+
+test('compressed Codex files respect T3 exclusion and isolate corrupt archives', async (t) => {
+  const { codex } = setup(t)
+  const manager = randomUUID()
+  archive(codex(manager, { originator: 'T3 Code' }))
+  codex(randomUUID(), { parent_thread_id: manager }, event('task_started'))
+  const damaged = codex(randomUUID())
+  archive(damaged)
+  writeFileSync(damaged + '.zst', Buffer.alloc(64))
+  codex(randomUUID(), {}, event('user_message', { message: 'Independent' }))
+  const first = standalone({ enabled: ['codex'] })
+  assert.deepEqual(
+    first.projects[0].agents.map((a) => a.name),
+    ['Independent'],
+  )
+  const { projects, issues } = await indexed()
+  assert.deepEqual(
+    projects[0].agents.map((a) => a.name),
+    ['Independent'],
+  )
+  assert.ok(issues.some((s) => s.includes('Could not read 1 local codex')))
+})
+
+test('disabling Codex clears pending archives and ignores their stale results', async (t) => {
+  const { codex } = setup(t)
+  const id = randomUUID()
+  archive(codex(id, {}, event('user_message', { message: 'Old task' })))
+  assert.ok(standalone({ enabled: ['codex'] }).issues.some((s) => s.startsWith('Indexing')))
+  assert.deepEqual(standalone(), { projects: [], issues: [] })
+  archive(codex(id, {}, event('user_message', { message: 'Updated task' })))
+  const { projects } = await indexed()
+  assert.equal(projects[0].agents[0].name, 'Updated task')
+  standalone()
+  await assert.rejects(history(projects[0].agents[0]), /no longer available/)
+})

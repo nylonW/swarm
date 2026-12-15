@@ -6,7 +6,7 @@ const npm = (...args) =>
 const require = createRequire(import.meta.url)
 if (
   !existsSync('node_modules/.package-lock.json') ||
-  !['vite', 'react', '@modelcontextprotocol/sdk/server/mcp.js'].every((name) => {
+  !['vite', 'react', 'fzstd', '@modelcontextprotocol/sdk/server/mcp.js'].every((name) => {
     try {
       return !!require.resolve(name)
     } catch {
